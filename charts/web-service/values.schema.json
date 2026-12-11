@@ -21,6 +21,16 @@
       },
       "required": ["enabled", "image", "databaseUrlKey"]
     },
+    "persistence": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "storageClass": {"$ref": "#/definitions/name"},
+        "size": {"type": "string", "pattern": "^[1-9][0-9]*(Gi|Ti)$"},
+        "mountPath": {"type": "string", "pattern": "^/[A-Za-z0-9/_-]*$"}
+      },
+      "required": ["enabled", "storageClass", "size", "mountPath"]
+    },
     "database": {
       "type": "object", "additionalProperties": false,
       "properties": {
@@ -57,7 +67,7 @@
       "required": ["enabled", "ingressNamespace", "ingressPodLabels", "publicEgressPorts"]
     }
   },
-  "required": ["image", "replicas", "port", "runtimeSecret", "registrySecret", "runAsUser", "runAsGroup", "readinessPath", "resources", "migration", "database", "ingress", "networkPolicy"],
+  "required": ["image", "replicas", "port", "runtimeSecret", "registrySecret", "runAsUser", "runAsGroup", "readinessPath", "resources", "migration", "persistence", "database", "ingress", "networkPolicy"],
   "definitions": {
     "name": {"type": "string", "maxLength": 63, "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"},
     "optionalName": {"type": "string", "maxLength": 63, "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"},

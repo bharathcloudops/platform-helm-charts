@@ -91,6 +91,7 @@ The `wordpress-cron` Job uses the same private image as the deployment, so it ca
 
 | Tag | Status |
 |---|---|
+| `v0.1.1` | Adds the optional `persistence` data volume to the web-service chart (off by default). |
 | `v0.2.14` | Reapplies core read permissions on every init so existing owner-only files are repaired. |
 | `v0.2.11` | Do not use. The core sync copied owner-only files and stopped Nginx serving the site. |
 | `v0.2.12` | Do not use. Tagged in error before the permission fix was merged, so it is identical to `v0.2.11` in behaviour. Protected release tags cannot be removed. |
@@ -109,6 +110,9 @@ The `wordpress-cron` Job uses the same private image as the deployment, so it ca
 | `readinessPath` | `/api/health/ready` | Startup/readiness HTTP endpoint; liveness uses TCP |
 | `resources.requests` | `100m`, `256Mi` | App CPU/memory requests |
 | `resources.limits` | `1`, `1Gi` | App CPU/memory limits |
+| `persistence.enabled` | `false` | Create a retained data volume claim and mount it into the app; the root filesystem stays read-only |
+| `persistence.storageClass`, `persistence.size` | `local-path`, `1Gi` | Claim class and capacity; local-path does not support resizing |
+| `persistence.mountPath` | `/data` | Absolute path where the volume is mounted; pod `fsGroup` is set to `runAsGroup` |
 | `migration.enabled` | `false` | Create revision-named migration Job; pipeline waits explicitly |
 | `migration.image` | empty | Required immutable image when enabled; image CMD runs migration |
 | `migration.databaseUrlKey` | `DATABASE_URL` | Runtime Secret key injected as DATABASE_URL |

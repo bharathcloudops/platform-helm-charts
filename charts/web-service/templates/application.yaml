@@ -32,6 +32,9 @@ spec:
         runAsUser: {{ .Values.runAsUser }}
         runAsGroup: {{ .Values.runAsGroup }}
         seccompProfile: {type: RuntimeDefault}
+        {{- if .Values.persistence.enabled }}
+        fsGroup: {{ .Values.runAsGroup }}
+        {{- end }}
       containers:
         #======================================================================
         # PINNED IMAGE AND RESTRICTED CONTAINER PRIVILEGES
@@ -64,8 +67,33 @@ spec:
           #====================================================================
           # BOUNDED WRITABLE SCRATCH SPACE
           #====================================================================
-          volumeMounts: [{name: temporary, mountPath: /tmp}]
-      volumes: [{name: temporary, emptyDir: {sizeLimit: 64Mi}}]
+          volumeMounts:
+            - {name: temporary, mountPath: /tmp}
+            {{- if .Values.persistence.enabled }}
+            - {name: data, mountPath: {{ .Values.persistence.mountPath | quote }}}
+            {{- end }}
+      volumes:
+        - {name: temporary, emptyDir: {sizeLimit: 64Mi}}
+        {{- if .Values.persistence.enabled }}
+        - {name: data, persistentVolumeClaim: {claimName: {{ include "web.name" . }}-data}}
+        {{- end }}
+{{ if .Values.persistence.enabled }}
+---
+#==============================================================================
+# OPTIONAL APPLICATION DATA VOLUME KEPT WHEN THE RELEASE IS REMOVED
+#==============================================================================
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "web.name" . }}-data
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ .Values.persistence.storageClass | quote }}
+  resources:
+    requests: {storage: {{ .Values.persistence.size | quote }}}
+{{ end }}
 ---
 #==============================================================================
 # INTERNAL APPLICATION SERVICE

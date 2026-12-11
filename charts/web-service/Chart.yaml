@@ -5,7 +5,7 @@ apiVersion: v2
 name: web-service
 description: Hardened web application with optional PostgreSQL and migration job
 type: application
-version: 0.1.0
+version: 0.1.1
 kubeVersion: ">=1.30.0-0"
 #==============================================================================
 # PUBLIC OWNERSHIP AND SOURCE

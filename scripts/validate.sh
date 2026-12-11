@@ -30,6 +30,17 @@ grep -Fq 'automountServiceAccountToken: false' <<< "$full"
 grep -Fq 'whenDeleted: Retain' <<< "$full"
 
 #==============================================================================
+# OPTIONAL DATA VOLUME IS OFF BY DEFAULT AND RETAINED WHEN ENABLED
+#==============================================================================
+if grep -Fq 'kind: PersistentVolumeClaim' <<< "$base"; then exit 1; fi
+persistent=$(helm template example "$root/charts/web-service" "${inputs[@]}" --set persistence.enabled=true,replicas=1)
+grep -Fq 'kind: PersistentVolumeClaim' <<< "$persistent"
+grep -Fq 'helm.sh/resource-policy: keep' <<< "$persistent"
+grep -Fq 'fsGroup: 1001' <<< "$persistent"
+grep -Fq 'readOnlyRootFilesystem: true' <<< "$persistent"
+if helm template example "$root/charts/web-service" "${inputs[@]}" --set persistence.mountPath=data >/dev/null 2>&1; then exit 1; fi
+
+#==============================================================================
 # RESERVED NAMESPACES MUST FAIL CLOSED
 #==============================================================================
 for namespace in default kube-system kube-public kube-node-lease; do
